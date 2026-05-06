@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum IncidentStatus {
+  OPEN
+  INVESTIGATING
+  RESOLVED
+  CLOSED
+}
+
+enum Severity {
+  P0
+  P1
+  P2
+  P3
+}
+
+model WorkItem {
+  id              String         @id @default(uuid())
+  componentId     String
+  severity        Severity
+  status          IncidentStatus @default(OPEN)
+  firstSignalTime DateTime
+  lastSignalTime  DateTime
+  signalCount     Int            @default(1)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  rca             RCARecord?
+}
+
+model RCARecord {
+  id                 String   @id @default(uuid())
+  workItemId          String   @unique
+  rootCauseCategory   String
+  fixApplied          String
+  preventionSteps     String
+  incidentStartTime   DateTime
+  incidentEndTime     DateTime
+  mttrMinutes         Int
+  createdAt           DateTime @default(now())
+  workItem            WorkItem @relation(fields: [workItemId], references: [id])
+}
